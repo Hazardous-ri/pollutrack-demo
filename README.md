@@ -9,20 +9,19 @@ and a separate React/Express TypeScript prototype.
 
 ```mermaid
 flowchart LR
-  ui["React dashboard<br/>Dashboard.tsx"] -->|currently requests GET /api/sensors| expected["Requested route"]
-  server["Express app"] --> routes["Sensor routes<br/>GET/POST /api/sensor"]
-  routes --> controller["Sensor controller"]
-  controller --> service["Sensor service<br/>placeholder methods"]
+  ui["React dashboard<br/>Dashboard.tsx"] -->|requests GET /api/sensors| expected["Requested route"]
+  server["Express app"] --> routes["Sensor routes<br/>GET/POST /api/sensors"]
+  routes --> controller["Sensor controller<br/>validates sensor readings"]
+  controller --> service["Sensor service<br/>in-memory storage"]
   service --> model["SensorData type<br/>DO, turbidity, pH, temperature"]
 ```
 
-The browser and server route names do not currently match: the dashboard asks
-for `/api/sensors`, while the Express app registers `/api/sensor`. The service
-methods are stubs, so sensor readings are not fetched or persisted. The
-`SensorData` class describes fields but is not a storage layer. No database,
-real-time sensor integration, or end-to-end data pipeline is implemented.
-The route setup also constructs `SensorController` without the
-`SensorService` instance required by its constructor.
+The backend and dashboard now use the same `/api/sensors` route. The route
+setup also wires the controller to its service, which accepts validated sensor
+readings and keeps them in memory for the lifetime of the server process. The
+dashboard displays the latest reading and handles an empty response. This is a
+prototype-only store: there is no database, real-time sensor integration, or
+persistent end-to-end data pipeline.
 
 The archive also contains `design lab/ppllutrack/index.html`, a separate static
 design mock-up. It is not wired to the React app or backend.
@@ -66,9 +65,8 @@ as an end-to-end runnable system.
 ## Current engineering gaps
 
 - Extract the source from the archive into versioned repository paths.
-- Agree on one sensor API route and connect the dashboard to it.
-- Wire the controller to its service and implement sensor ingestion.
-- Implement input validation and sensor data storage.
+- Replace in-memory sensor data with persistent storage.
+- Integrate a real-time sensor data source and complete the data pipeline.
 - Add tests and a reproducible local development setup.
 
 Until those pieces are in place, treat Pollutrack as a prototype and not as a
